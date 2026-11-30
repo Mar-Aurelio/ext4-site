@@ -1,0 +1,15 @@
+# build
+dist/
+.astro/
+
+# dependências
+node_modules/
+
+# jogos
+downloads/*
+!downloads/LEIA-ME.md
+
+# sistema
+.DS_Store
+*.log
+.env

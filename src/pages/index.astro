@@ -1,0 +1,117 @@
+---
+import Base from '../layouts/Base.astro';
+import Destaques from '../components/Destaques.astro';
+import CardJogo from '../components/CardJogo.astro';
+import { getJogos, getSemestres, nomeSemestre, nomeSemestreLongo, urlSemestre } from '../lib/jogos';
+import { SITE } from '../site.config';
+
+const jogos = await getJogos();
+const semestres = getSemestres(jogos);
+const semestreAtual = semestres[0];
+const jogosAtuais = jogos.filter((j) => j.semestre === semestreAtual);
+
+// Destaques: jogos marcados com "destaque: true" (mais recentes primeiro).
+// Se nenhum estiver marcado, usa os jogos do semestre mais recente.
+const marcados = jogos.filter((j) => j.data.destaque);
+const destaques = (marcados.length > 0 ? marcados : jogosAtuais).slice(0, 3);
+---
+
+<Base>
+  <Destaques jogos={destaques} />
+
+  <section class="secao container">
+    <div class="secao-titulo">
+      <h2>{semestreAtual ? `Jogos do ${nomeSemestreLongo(semestreAtual)}` : 'Jogos'}</h2>
+      {semestreAtual && <a href={urlSemestre(semestreAtual)}>Ver semestre →</a>}
+    </div>
+    {
+      jogosAtuais.length > 0 ? (
+        <div class="grade">
+          {jogosAtuais.map((jogo, i) => (
+            <CardJogo jogo={jogo} prioridade={i < 4} />
+          ))}
+        </div>
+      ) : (
+        <p class="vazio">Nenhum jogo cadastrado ainda.</p>
+      )
+    }
+  </section>
+
+  {
+    semestres.length > 1 && (
+      <section class="secao container">
+        <div class="secao-titulo">
+          <h2>Semestres anteriores</h2>
+          <a href="/semestres/">Todos os semestres →</a>
+        </div>
+        <div class="semestres">
+          {semestres.slice(1).map((s) => {
+            const n = jogos.filter((j) => j.semestre === s).length;
+            return (
+              <a class="semestre" href={urlSemestre(s)}>
+                <strong>{nomeSemestre(s)}</strong>
+                <span class="texto-2">
+                  {n} {n === 1 ? 'jogo' : 'jogos'}
+                </span>
+              </a>
+            );
+          })}
+        </div>
+      </section>
+    )
+  }
+
+  <section class="secao container">
+    <div class="chamada">
+      <div>
+        <h2>Explore todos os {jogos.length} jogos</h2>
+        <p class="texto-2">Filtre por semestre, gênero ou engine no catálogo completo de {SITE.disciplina}.</p>
+      </div>
+      <a class="botao botao-primario" href="/jogos/">Abrir catálogo</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .semestres {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 0.75rem;
+  }
+  .semestre {
+    display: flex;
+    flex-direction: column;
+    padding: 1rem 1.1rem;
+    background: var(--card);
+    border: 1px solid var(--borda);
+    border-radius: var(--raio);
+    color: var(--texto);
+  }
+  .semestre strong {
+    font-size: 1.3rem;
+  }
+  .semestre:hover {
+    border-color: var(--acento);
+    text-decoration: none;
+  }
+  .chamada {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem;
+    padding: 2rem;
+    border-radius: var(--raio);
+    background:
+      radial-gradient(circle at 0% 0%, rgb(182 242 62 / 0.14), transparent 50%),
+      radial-gradient(circle at 100% 100%, rgb(255 92 138 / 0.14), transparent 50%),
+      var(--card);
+    border: 1px solid var(--borda);
+  }
+  .chamada h2 {
+    margin: 0 0 0.25rem;
+  }
+  .chamada p {
+    margin: 0;
+  }
+</style>

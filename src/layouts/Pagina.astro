@@ -1,0 +1,11 @@
+---
+// Layout para páginas de texto simples escritas em Markdown (ex.: sobre.md).
+import Base from './Base.astro';
+const { frontmatter } = Astro.props;
+---
+
+<Base titulo={frontmatter.titulo} descricao={frontmatter.descricao}>
+  <article class="secao container prosa">
+    <slot />
+  </article>
+</Base>

@@ -1,0 +1,208 @@
+/* ===== Tema ===== */
+:root {
+  --bg: #0f1117;
+  --bg-2: #161922;
+  --card: #1c202b;
+  --card-hover: #232838;
+  --borda: #2a3040;
+  --texto: #e8eaf0;
+  --texto-2: #9aa3b5;
+  --acento: #b6f23e;          /* verde-limão */
+  --acento-texto: #10140a;
+  --acento-2: #ff5c8a;        /* rosa para destaques */
+  --raio: 10px;
+  --sombra: 0 10px 30px rgb(0 0 0 / 0.35);
+  --largura: 1240px;
+  --fonte: system-ui, -apple-system, 'Segoe UI', Roboto, Ubuntu, 'Helvetica Neue', sans-serif;
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--texto);
+  font-family: var(--fonte);
+  font-size: 16px;
+  line-height: 1.6;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+main {
+  flex: 1;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+a {
+  color: var(--acento);
+  text-decoration: none;
+}
+a:hover {
+  text-decoration: underline;
+}
+
+h1, h2, h3 {
+  line-height: 1.2;
+  margin: 0 0 0.5em;
+}
+h1 { font-size: clamp(1.8rem, 4vw, 2.6rem); font-weight: 800; letter-spacing: -0.02em; }
+h2 { font-size: 1.4rem; font-weight: 700; }
+h3 { font-size: 1.1rem; }
+
+:focus-visible {
+  outline: 2px solid var(--acento);
+  outline-offset: 2px;
+}
+
+.container {
+  width: 100%;
+  max-width: var(--largura);
+  margin: 0 auto;
+  padding: 0 1.25rem;
+}
+
+.secao {
+  padding: 2.5rem 0;
+}
+
+.secao-titulo {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+.secao-titulo h2 {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.secao-titulo h2::before {
+  content: '';
+  width: 6px;
+  height: 1.1em;
+  background: var(--acento);
+  border-radius: 3px;
+}
+
+/* ===== Grade de cards ===== */
+.grade {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 1.25rem;
+}
+
+/* ===== Botões e etiquetas ===== */
+.botao {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.65rem 1.1rem;
+  border-radius: var(--raio);
+  border: 1px solid var(--borda);
+  background: var(--card);
+  color: var(--texto);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, transform 0.15s;
+}
+.botao:hover {
+  background: var(--card-hover);
+  text-decoration: none;
+}
+.botao-primario {
+  background: var(--acento);
+  border-color: var(--acento);
+  color: var(--acento-texto);
+}
+.botao-primario:hover {
+  background: #c8ff5a;
+  transform: translateY(-1px);
+}
+
+.tag {
+  display: inline-block;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  background: var(--bg-2);
+  border: 1px solid var(--borda);
+  color: var(--texto-2);
+  font-size: 0.8rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+a.tag:hover {
+  color: var(--texto);
+  border-color: var(--texto-2);
+  text-decoration: none;
+}
+.tag-semestre {
+  background: rgb(182 242 62 / 0.12);
+  border-color: rgb(182 242 62 / 0.35);
+  color: var(--acento);
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.texto-2 {
+  color: var(--texto-2);
+}
+
+.vazio {
+  padding: 3rem 1rem;
+  text-align: center;
+  color: var(--texto-2);
+  border: 1px dashed var(--borda);
+  border-radius: var(--raio);
+}
+
+.visualmente-oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ===== Texto em Markdown (descrição dos jogos, página Sobre) ===== */
+.prosa {
+  max-width: 72ch;
+}
+.prosa p,
+.prosa ul,
+.prosa ol {
+  margin: 0 0 1em;
+}
+.prosa h2,
+.prosa h3 {
+  margin-top: 1.5em;
+}
+.prosa code {
+  background: var(--bg-2);
+  padding: 0.1em 0.35em;
+  border-radius: 4px;
+  font-size: 0.9em;
+}

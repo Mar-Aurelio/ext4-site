@@ -1,0 +1,39 @@
+---
+import { SITE } from '../site.config';
+const ano = new Date().getFullYear();
+---
+
+<footer class="rodape">
+  <div class="container conteudo">
+    <div>
+      <strong>{SITE.nome}</strong>
+      <p class="texto-2">{SITE.disciplina} · {SITE.instituicao}</p>
+    </div>
+    <p class="texto-2 pequeno">
+      Os jogos são de autoria das respectivas equipes de alunos. © {ano}
+    </p>
+  </div>
+</footer>
+
+<style>
+  .rodape {
+    margin-top: 3rem;
+    border-top: 1px solid var(--borda);
+    background: var(--bg-2);
+  }
+  .conteudo {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding-top: 1.75rem;
+    padding-bottom: 1.75rem;
+  }
+  p {
+    margin: 0.25rem 0 0;
+  }
+  .pequeno {
+    font-size: 0.85rem;
+  }
+</style>

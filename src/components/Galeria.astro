@@ -1,0 +1,138 @@
+---
+import { Image, getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+interface Props {
+  imagens: ImageMetadata[];
+  titulo: string;
+}
+const { imagens, titulo } = Astro.props;
+
+// Versão grande de cada imagem para abrir em tela cheia.
+const grandes = await Promise.all(imagens.map((img) => getImage({ src: img, width: Math.min(img.width, 1920) })));
+---
+
+{
+  imagens.length > 0 && (
+    <div class="galeria" data-galeria>
+      {imagens.map((img, i) => (
+        <button type="button" class="miniatura" data-grande={grandes[i].src} aria-label={`Abrir imagem ${i + 1} de ${imagens.length}`}>
+          <Image src={img} alt={`${titulo}: captura de tela ${i + 1}`} widths={[300, 600]} sizes="300px" />
+        </button>
+      ))}
+      <dialog class="visualizador">
+        <img src="" alt="" />
+        <button type="button" class="nav anterior" aria-label="Imagem anterior">‹</button>
+        <button type="button" class="nav proxima" aria-label="Próxima imagem">›</button>
+        <button type="button" class="fechar" aria-label="Fechar">✕</button>
+      </dialog>
+    </div>
+  )
+}
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-galeria]').forEach((galeria) => {
+    const dialogo = galeria.querySelector('dialog')!;
+    const imagem = dialogo.querySelector('img')!;
+    const miniaturas = [...galeria.querySelectorAll<HTMLButtonElement>('.miniatura')];
+    let atual = 0;
+
+    const mostrar = (i: number) => {
+      atual = (i + miniaturas.length) % miniaturas.length;
+      const mini = miniaturas[atual];
+      imagem.src = mini.dataset.grande!;
+      imagem.alt = mini.querySelector('img')!.alt;
+    };
+
+    miniaturas.forEach((mini, i) =>
+      mini.addEventListener('click', () => {
+        mostrar(i);
+        dialogo.showModal();
+      }),
+    );
+    dialogo.querySelector('.anterior')!.addEventListener('click', () => mostrar(atual - 1));
+    dialogo.querySelector('.proxima')!.addEventListener('click', () => mostrar(atual + 1));
+    dialogo.querySelector('.fechar')!.addEventListener('click', () => dialogo.close());
+    dialogo.addEventListener('click', (e) => {
+      if (e.target === dialogo) dialogo.close();
+    });
+    dialogo.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') mostrar(atual - 1);
+      if (e.key === 'ArrowRight') mostrar(atual + 1);
+    });
+  });
+</script>
+
+<style>
+  .galeria {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 0.75rem;
+  }
+  .miniatura {
+    all: unset;
+    cursor: zoom-in;
+    aspect-ratio: 16 / 9;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--borda);
+  }
+  .miniatura:focus-visible {
+    outline: 2px solid var(--acento);
+    outline-offset: 2px;
+  }
+  .miniatura :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.25s;
+  }
+  .miniatura:hover :global(img) {
+    transform: scale(1.05);
+  }
+  .visualizador {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    max-width: 95vw;
+    max-height: 95vh;
+    overflow: visible;
+  }
+  .visualizador::backdrop {
+    background: rgb(0 0 0 / 0.88);
+  }
+  .visualizador img {
+    max-width: 92vw;
+    max-height: 88vh;
+    border-radius: 8px;
+  }
+  .visualizador button {
+    position: fixed;
+    border: 0;
+    background: rgb(255 255 255 / 0.12);
+    color: #fff;
+    font-size: 1.6rem;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    cursor: pointer;
+  }
+  .visualizador button:hover {
+    background: rgb(255 255 255 / 0.25);
+  }
+  .fechar {
+    top: 1rem;
+    right: 1rem;
+    font-size: 1.1rem !important;
+  }
+  .nav {
+    top: 50%;
+    transform: translateY(-50%);
+  }
+  .anterior {
+    left: 1rem;
+  }
+  .proxima {
+    right: 1rem;
+  }
+</style>

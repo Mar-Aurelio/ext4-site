@@ -1,0 +1,86 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import { getJogos, getSemestres, nomeSemestreLongo, urlSemestre } from '../../lib/jogos';
+
+const jogos = await getJogos();
+const semestres = getSemestres(jogos).map((s) => ({
+  semestre: s,
+  jogos: jogos.filter((j) => j.semestre === s),
+}));
+---
+
+<Base titulo="Semestres" descricao="Arquivo dos jogos de cada semestre da disciplina.">
+  <section class="secao container">
+    <h1>Semestres</h1>
+    <p class="texto-2">Todos os jogos produzidos na disciplina, organizados por semestre.</p>
+
+    <div class="lista">
+      {
+        semestres.map(({ semestre, jogos }) => (
+          <a class="semestre" href={urlSemestre(semestre)}>
+            <div class="capas" aria-hidden="true">
+              {jogos.slice(0, 4).map((j) => (
+                <Image src={j.data.capa} alt="" widths={[240]} sizes="240px" />
+              ))}
+            </div>
+            <div class="info">
+              <h2>{nomeSemestreLongo(semestre)}</h2>
+              <p class="texto-2">
+                {jogos.length} {jogos.length === 1 ? 'jogo' : 'jogos'}
+              </p>
+            </div>
+          </a>
+        ))
+      }
+    </div>
+  </section>
+</Base>
+
+<style>
+  .lista {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1.25rem;
+    margin-top: 1.5rem;
+  }
+  .semestre {
+    display: block;
+    background: var(--card);
+    border: 1px solid var(--borda);
+    border-radius: var(--raio);
+    overflow: hidden;
+    color: var(--texto);
+    transition: border-color 0.15s, transform 0.15s;
+  }
+  .semestre:hover {
+    border-color: var(--acento);
+    transform: translateY(-3px);
+    text-decoration: none;
+  }
+  .capas {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    aspect-ratio: 16 / 9;
+    background: var(--bg-2);
+  }
+  .capas :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .capas :global(img:only-child) {
+    grid-column: span 2;
+    grid-row: span 2;
+  }
+  .info {
+    padding: 1rem 1.1rem;
+  }
+  .info h2 {
+    margin: 0;
+    font-size: 1.15rem;
+  }
+  .info p {
+    margin: 0.2rem 0 0;
+  }
+</style>

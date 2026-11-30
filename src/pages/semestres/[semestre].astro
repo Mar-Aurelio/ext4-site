@@ -1,0 +1,59 @@
+---
+import Base from '../../layouts/Base.astro';
+import CardJogo from '../../components/CardJogo.astro';
+import { type Jogo, getJogos, getSemestres, nomeSemestre, nomeSemestreLongo, urlSemestre } from '../../lib/jogos';
+
+export async function getStaticPaths() {
+  const jogos = await getJogos();
+  const semestres = getSemestres(jogos);
+  return semestres.map((semestre, i) => ({
+    params: { semestre },
+    props: {
+      jogos: jogos.filter((j) => j.semestre === semestre),
+      anterior: semestres[i + 1],
+      proximo: semestres[i - 1],
+    },
+  }));
+}
+
+interface Props {
+  jogos: Jogo[];
+  anterior?: string;
+  proximo?: string;
+}
+
+const { semestre } = Astro.params;
+const { jogos, anterior, proximo } = Astro.props;
+---
+
+<Base titulo={nomeSemestreLongo(semestre!)} descricao={`Jogos criados no ${nomeSemestreLongo(semestre!)}.`}>
+  <section class="secao container">
+    <nav class="trilha texto-2" aria-label="Você está em"><a href="/semestres/">Semestres</a> / {nomeSemestre(semestre!)}</nav>
+    <h1>{nomeSemestreLongo(semestre!)}</h1>
+    <p class="texto-2">{jogos.length} {jogos.length === 1 ? 'jogo' : 'jogos'}</p>
+
+    <div class="grade">
+      {jogos.map((jogo, i) => <CardJogo jogo={jogo} prioridade={i < 4} />)}
+    </div>
+
+    <nav class="paginacao" aria-label="Outros semestres">
+      {anterior ? <a class="botao" href={urlSemestre(anterior)}>← {nomeSemestre(anterior)}</a> : <span />}
+      {proximo && <a class="botao" href={urlSemestre(proximo)}>{nomeSemestre(proximo)} →</a>}
+    </nav>
+  </section>
+</Base>
+
+<style>
+  .trilha {
+    font-size: 0.9rem;
+    margin-bottom: 0.5rem;
+  }
+  .trilha a {
+    color: var(--texto-2);
+  }
+  .paginacao {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 2rem;
+  }
+</style>

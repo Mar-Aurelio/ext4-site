@@ -1,0 +1,193 @@
+---
+import Base from '../../layouts/Base.astro';
+import CardJogo from '../../components/CardJogo.astro';
+import { getJogos, getSemestres, nomeSemestre } from '../../lib/jogos';
+
+const jogos = await getJogos();
+const semestres = getSemestres(jogos);
+const ordenar = (lista: string[]) => [...new Set(lista)].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+const generos = ordenar(jogos.flatMap((j) => j.data.generos));
+const engines = ordenar(jogos.map((j) => j.data.engine).filter((e): e is string => Boolean(e)));
+---
+
+<Base titulo="Catálogo" descricao="Todos os jogos criados pelos alunos, com filtros por semestre, gênero e engine.">
+  <section class="secao container">
+    <h1>Catálogo de jogos</h1>
+
+    <form class="filtros" id="filtros" role="search" onsubmit="return false">
+      <div class="campo campo-busca">
+        <label for="f-busca">Buscar</label>
+        <input id="f-busca" name="busca" type="search" placeholder="Título, integrante, gênero…" autocomplete="off" />
+      </div>
+      <div class="campo">
+        <label for="f-semestre">Semestre</label>
+        <select id="f-semestre" name="semestre">
+          <option value="">Todos</option>
+          {semestres.map((s) => <option value={s}>{nomeSemestre(s)}</option>)}
+        </select>
+      </div>
+      <div class="campo">
+        <label for="f-genero">Gênero</label>
+        <select id="f-genero" name="genero">
+          <option value="">Todos</option>
+          {generos.map((g) => <option value={g}>{g}</option>)}
+        </select>
+      </div>
+      {
+        engines.length > 0 && (
+          <div class="campo">
+            <label for="f-engine">Engine</label>
+            <select id="f-engine" name="engine">
+              <option value="">Todas</option>
+              {engines.map((e) => <option value={e}>{e}</option>)}
+            </select>
+          </div>
+        )
+      }
+      <div class="campo">
+        <label for="f-ordem">Ordenar</label>
+        <select id="f-ordem" name="ordem">
+          <option value="recentes">Mais recentes</option>
+          <option value="az">A–Z</option>
+        </select>
+      </div>
+    </form>
+
+    <p class="contagem texto-2" id="contagem" aria-live="polite">{jogos.length} jogos</p>
+
+    <div class="grade" id="lista">
+      {jogos.map((jogo, i) => <CardJogo jogo={jogo} prioridade={i < 4} />)}
+    </div>
+    <p class="vazio" id="nenhum" hidden>
+      Nenhum jogo encontrado com esses filtros. <button type="button" class="limpar" id="limpar">Limpar filtros</button>
+    </p>
+  </section>
+</Base>
+
+<script>
+  const form = document.getElementById('filtros') as HTMLFormElement;
+  const lista = document.getElementById('lista')!;
+  const contagem = document.getElementById('contagem')!;
+  const nenhum = document.getElementById('nenhum')!;
+  const cards = [...lista.querySelectorAll<HTMLElement>('.card')];
+  const ordemOriginal = [...cards];
+  const campos = ['busca', 'semestre', 'genero', 'engine', 'ordem'] as const;
+
+  const normalizar = (t: string) =>
+    t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+
+  function campo(nome: string) {
+    return form.elements.namedItem(nome) as HTMLInputElement | HTMLSelectElement | null;
+  }
+
+  // Preenche os filtros a partir da URL (ex.: /jogos/?genero=Puzzle).
+  const params = new URLSearchParams(location.search);
+  for (const nome of campos) {
+    const el = campo(nome);
+    const valor = params.get(nome);
+    if (el && valor) {
+      if (el instanceof HTMLSelectElement && ![...el.options].some((o) => o.value === valor)) continue;
+      el.value = valor;
+    }
+  }
+
+  function aplicar() {
+    const busca = normalizar(campo('busca')?.value ?? '');
+    const semestre = campo('semestre')?.value ?? '';
+    const genero = campo('genero')?.value ?? '';
+    const engine = campo('engine')?.value ?? '';
+    const ordem = campo('ordem')?.value ?? 'recentes';
+
+    let visiveis = 0;
+    for (const card of cards) {
+      const ok =
+        (!busca || normalizar(card.dataset.busca ?? '').includes(busca)) &&
+        (!semestre || card.dataset.semestre === semestre) &&
+        (!genero || (card.dataset.generos ?? '').split('|').includes(genero)) &&
+        (!engine || card.dataset.engine === engine);
+      card.hidden = !ok;
+      if (ok) visiveis++;
+    }
+
+    const ordenados =
+      ordem === 'az'
+        ? [...cards].sort((a, b) => (a.dataset.titulo ?? '').localeCompare(b.dataset.titulo ?? '', 'pt-BR'))
+        : ordemOriginal;
+    lista.append(...ordenados);
+
+    contagem.textContent = `${visiveis} ${visiveis === 1 ? 'jogo' : 'jogos'}`;
+    nenhum.hidden = visiveis > 0;
+
+    // Mantém os filtros na URL para poder compartilhar o link.
+    const novo = new URLSearchParams();
+    for (const nome of campos) {
+      const v = campo(nome)?.value;
+      if (v && !(nome === 'ordem' && v === 'recentes')) novo.set(nome, v);
+    }
+    const qs = novo.toString();
+    history.replaceState(null, '', qs ? `?${qs}` : location.pathname);
+  }
+
+  form.addEventListener('input', aplicar);
+  document.getElementById('limpar')!.addEventListener('click', () => {
+    form.reset();
+    aplicar();
+  });
+  aplicar();
+</script>
+
+<style>
+  .filtros {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    padding: 1rem;
+    margin: 1.25rem 0 1rem;
+    background: var(--card);
+    border: 1px solid var(--borda);
+    border-radius: var(--raio);
+  }
+  .campo {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    min-width: 150px;
+  }
+  .campo-busca {
+    flex: 1;
+    min-width: 220px;
+  }
+  label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--texto-2);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  input,
+  select {
+    padding: 0.55rem 0.75rem;
+    border-radius: 8px;
+    border: 1px solid var(--borda);
+    background: var(--bg-2);
+    color: var(--texto);
+    font: inherit;
+  }
+  input:focus,
+  select:focus {
+    outline: none;
+    border-color: var(--acento);
+  }
+  .contagem {
+    margin: 0 0 1rem;
+    font-size: 0.9rem;
+  }
+  .limpar {
+    background: none;
+    border: 0;
+    color: var(--acento);
+    font: inherit;
+    cursor: pointer;
+    text-decoration: underline;
+  }
+</style>

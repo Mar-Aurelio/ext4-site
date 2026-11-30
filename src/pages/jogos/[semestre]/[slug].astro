@@ -1,0 +1,367 @@
+---
+import { Image, getImage } from 'astro:assets';
+import { render } from 'astro:content';
+import Base from '../../../layouts/Base.astro';
+import CardJogo from '../../../components/CardJogo.astro';
+import VideoYouTube from '../../../components/VideoYouTube.astro';
+import Galeria from '../../../components/Galeria.astro';
+import {
+  type Jogo,
+  getJogos,
+  getDownloads,
+  nomeSemestre,
+  nomeSemestreLongo,
+  urlSemestre,
+} from '../../../lib/jogos';
+
+export async function getStaticPaths() {
+  const jogos = await getJogos();
+  return jogos.map((jogo) => ({
+    params: { semestre: jogo.semestre, slug: jogo.slug },
+    props: { jogo, todos: jogos },
+  }));
+}
+
+interface Props {
+  jogo: Jogo;
+  todos: Jogo[];
+}
+
+const { jogo, todos } = Astro.props;
+const { data } = jogo;
+const { Content } = await render(jogo);
+const downloads = getDownloads(jogo);
+const temWindows = downloads.some((d) => d.plataforma === 'Windows');
+const temMac = downloads.some((d) => d.plataforma === 'macOS');
+const fundo = await getImage({ src: data.capa, width: 64, format: 'webp' });
+const imagemSocial = await getImage({ src: data.capa, width: 1200, format: 'jpg' });
+const outros = todos.filter((j) => j.semestre === jogo.semestre && j.id !== jogo.id).slice(0, 4);
+
+const icones: Record<string, string> = {
+  Windows: '⊞',
+  Linux: '🐧',
+  macOS: '⌘',
+  Android: '🤖',
+  Outro: '⬇',
+};
+---
+
+<Base titulo={data.titulo} descricao={data.resumo} imagem={imagemSocial.src}>
+  <div class="banner" style={`--fundo: url(${fundo.src})`}>
+    <div class="container banner-conteudo">
+      <nav class="trilha texto-2" aria-label="Você está em">
+        <a href="/jogos/">Catálogo</a> / <a href={urlSemestre(jogo.semestre)}>{nomeSemestre(jogo.semestre)}</a>
+      </nav>
+      <h1>{data.titulo}</h1>
+      <p class="resumo">{data.resumo}</p>
+      <div class="tags">
+        <a class="tag tag-semestre" href={urlSemestre(jogo.semestre)}>{nomeSemestreLongo(jogo.semestre)}</a>
+        {data.generos.map((g) => <a class="tag" href={`/jogos/?genero=${encodeURIComponent(g)}`}>{g}</a>)}
+      </div>
+    </div>
+  </div>
+
+  <div class="container layout">
+    <div class="principal">
+      {
+        data.youtube ? (
+          <div class="midia"><VideoYouTube id={data.youtube} titulo={data.titulo} /></div>
+        ) : (
+          <Image class="midia capa-grande" src={data.capa} alt={`Capa de ${data.titulo}`} widths={[640, 960, 1280]} sizes="(max-width: 960px) 100vw, 820px" loading="eager" />
+        )
+      }
+
+      {
+        data.screenshots.length > 0 && (
+          <section class="bloco">
+            <h2>Capturas de tela</h2>
+            <Galeria imagens={data.screenshots} titulo={data.titulo} />
+          </section>
+        )
+      }
+
+      <section class="bloco prosa">
+        <h2>Sobre o jogo</h2>
+        <Content />
+      </section>
+
+      {
+        data.controles && (
+          <section class="bloco">
+            <h2>Controles</h2>
+            <p class="pre">{data.controles}</p>
+          </section>
+        )
+      }
+    </div>
+
+    <aside class="lateral">
+      <section class="painel painel-download" aria-labelledby="titulo-download">
+        <h2 id="titulo-download">Download</h2>
+        {
+          downloads.length > 0 ? (
+            <ul class="downloads">
+              {downloads.map((d) => (
+                <li>
+                  <a class="botao botao-primario baixar" href={d.url} download>
+                    <span class="icone" aria-hidden="true">{icones[d.plataforma]}</span>
+                    <span class="rotulo">
+                      Baixar para {d.plataforma}
+                      <small>
+                        {d.nomeArquivo}
+                        {d.tamanho && ` · ${d.tamanho}`}
+                      </small>
+                    </span>
+                  </a>
+                  {d.observacao && <p class="obs texto-2">{d.observacao}</p>}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p class="texto-2">Nenhum arquivo disponível para download.</p>
+          )
+        }
+        {
+          (temWindows || temMac) && (
+            <details class="aviso">
+              <summary>O sistema bloqueou o jogo?</summary>
+              {temWindows && (
+                <p>
+                  <strong>Windows:</strong> como os jogos dos alunos não têm assinatura digital, pode aparecer a tela
+                  “O Windows protegeu o computador”. Clique em <em>Mais informações</em> → <em>Executar assim mesmo</em>.
+                </p>
+              )}
+              {temMac && (
+                <p>
+                  <strong>macOS:</strong> clique com o botão direito no aplicativo e escolha <em>Abrir</em>, ou libere em
+                  Ajustes do Sistema → Privacidade e Segurança.
+                </p>
+              )}
+              <p>Extraia o arquivo .zip antes de executar o jogo.</p>
+            </details>
+          )
+        }
+      </section>
+
+      <section class="painel painel-info">
+        <h2>Informações</h2>
+        <dl>
+          <dt>Equipe</dt>
+          <dd>
+            <ul class="equipe">
+              {data.equipe.map((pessoa) => <li>{pessoa}</li>)}
+            </ul>
+          </dd>
+          <dt>Semestre</dt>
+          <dd><a href={urlSemestre(jogo.semestre)}>{nomeSemestreLongo(jogo.semestre)}</a></dd>
+          {
+            data.engine && (
+              <>
+                <dt>Engine</dt>
+                <dd><a href={`/jogos/?engine=${encodeURIComponent(data.engine)}`}>{data.engine}</a></dd>
+              </>
+            )
+          }
+          {
+            data.requisitos && (
+              <>
+                <dt>Requisitos</dt>
+                <dd class="pre">{data.requisitos}</dd>
+              </>
+            )
+          }
+        </dl>
+      </section>
+    </aside>
+  </div>
+
+  {
+    outros.length > 0 && (
+      <section class="secao container">
+        <div class="secao-titulo">
+          <h2>Mais jogos de {nomeSemestre(jogo.semestre)}</h2>
+          <a href={urlSemestre(jogo.semestre)}>Ver todos →</a>
+        </div>
+        <div class="grade">
+          {outros.map((j) => (
+            <CardJogo jogo={j} />
+          ))}
+        </div>
+      </section>
+    )
+  }
+</Base>
+
+<style>
+  .banner {
+    position: relative;
+    overflow: hidden;
+    border-bottom: 1px solid var(--borda);
+  }
+  .banner::before {
+    content: '';
+    position: absolute;
+    inset: -40px;
+    background: var(--fundo) center / cover;
+    filter: blur(30px) saturate(1.3);
+    opacity: 0.45;
+  }
+  .banner::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(rgb(15 17 23 / 0.3), var(--bg));
+  }
+  .banner-conteudo {
+    position: relative;
+    z-index: 1;
+    padding-top: 2.5rem;
+    padding-bottom: 2rem;
+  }
+  .trilha {
+    font-size: 0.9rem;
+    margin-bottom: 0.75rem;
+  }
+  .trilha a {
+    color: var(--texto-2);
+  }
+  .trilha a:hover {
+    color: var(--texto);
+  }
+  .resumo {
+    font-size: 1.1rem;
+    color: #cfd4df;
+    max-width: 65ch;
+    margin: 0 0 1rem;
+  }
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: 2rem;
+    padding-top: 2rem;
+    align-items: start;
+  }
+  .capa-grande {
+    width: 100%;
+    border-radius: var(--raio);
+  }
+  .bloco {
+    margin-top: 2.25rem;
+  }
+  .pre {
+    white-space: pre-line;
+  }
+  .lateral {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    position: sticky;
+    top: 84px;
+  }
+  .painel {
+    background: var(--card);
+    border: 1px solid var(--borda);
+    border-radius: var(--raio);
+    padding: 1.25rem;
+  }
+  .painel h2 {
+    font-size: 1rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--texto-2);
+  }
+  .downloads {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+  .baixar {
+    width: 100%;
+    padding: 0.8rem 1rem;
+  }
+  .icone {
+    font-size: 1.3rem;
+    width: 1.6rem;
+    text-align: center;
+  }
+  .rotulo {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.25;
+    min-width: 0;
+  }
+  .rotulo small {
+    font-weight: 500;
+    opacity: 0.75;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .obs {
+    margin: 0.3rem 0 0;
+    font-size: 0.85rem;
+  }
+  .aviso {
+    margin-top: 1rem;
+    font-size: 0.88rem;
+    color: var(--texto-2);
+  }
+  .aviso summary {
+    cursor: pointer;
+    color: var(--texto);
+    font-weight: 600;
+  }
+  .aviso p {
+    margin: 0.5rem 0 0;
+  }
+  dl {
+    margin: 0;
+  }
+  dt {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--texto-2);
+    margin-top: 0.9rem;
+  }
+  dt:first-child {
+    margin-top: 0;
+  }
+  dd {
+    margin: 0.15rem 0 0;
+  }
+  .equipe {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  /* No celular: vídeo → download → resto do conteúdo → informações. */
+  @media (max-width: 960px) {
+    .layout {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0;
+    }
+    .principal,
+    .lateral {
+      display: contents;
+    }
+    .layout > * > * {
+      order: 3;
+    }
+    .layout .midia {
+      order: 1;
+    }
+    .layout .painel-download {
+      order: 2;
+      margin-top: 1.25rem;
+    }
+    .layout .painel-info {
+      order: 4;
+      margin-top: 2rem;
+    }
+  }
+</style>

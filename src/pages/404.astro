@@ -1,0 +1,26 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base titulo="Página não encontrada">
+  <section class="secao container centro">
+    <p class="codigo">404</p>
+    <h1>Fim de jogo… esta página não existe</h1>
+    <p class="texto-2">O endereço pode ter mudado ou o jogo foi removido.</p>
+    <p><a class="botao botao-primario" href="/jogos/">Ir para o catálogo</a></p>
+  </section>
+</Base>
+
+<style>
+  .centro {
+    text-align: center;
+    padding-top: 5rem;
+  }
+  .codigo {
+    font-size: 5rem;
+    font-weight: 900;
+    color: var(--acento);
+    margin: 0;
+    line-height: 1;
+  }
+</style>
