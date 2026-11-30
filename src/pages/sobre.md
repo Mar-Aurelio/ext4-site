@@ -13,8 +13,9 @@ qualquer pessoa baixar e jogar.
 ## Como jogar
 
 1. Escolha um jogo no [catálogo](/jogos/).
-2. Baixe o arquivo do jogo.
-3. Extraia o `.zip` e execute o jogo.
+2. Clique em **Baixar**: o link abre a página onde o jogo está hospedado
+   (Google Drive, itch.io…). Baixe o arquivo por lá.
+3. Se for um `.zip`, extraia e execute o jogo.
 
 Como os jogos não têm assinatura digital, o Windows pode exibir o aviso
 “O Windows protegeu o computador”. Clique em **Mais informações → Executar

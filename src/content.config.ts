@@ -44,7 +44,10 @@ const jogos = defineCollection({
         .array(
           z.object({
             plataforma: z.enum(PLATAFORMAS).default('Windows'),
-            arquivo: z.string().regex(/^[^/].*\.\w+$/, 'Caminho relativo à pasta downloads, ex.: "2026-2/jogo-windows.zip".'),
+            url: z.url({
+              protocol: /^https?$/,
+              error: 'Use o link completo para a página de download, começando com https://',
+            }),
             observacao: z.string().optional(),
           }),
         )

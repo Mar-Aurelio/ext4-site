@@ -10,7 +10,7 @@ screenshots:
   - ./screenshots/2.jpg
   - ./screenshots/3.jpg
 downloads:
-  - arquivo: "2026-2/eco-da-floresta-windows.zip"
+  - url: "https://drive.google.com/file/d/ID-DE-EXEMPLO/view"
 controles: "Mouse: clique para andar e interagir."
 ---
 

@@ -5,12 +5,9 @@ Não é preciso saber programar: tudo é feito copiando pastas e editando um arq
 
 ## Visão geral
 
-Cada jogo tem duas partes:
-
-| O quê | Onde fica | Vai para o git? |
-|---|---|---|
-| Informações, capa e capturas de tela | `src/content/jogos/<semestre>/<jogo>/` | ✅ Sim |
-| Arquivo do jogo (`.zip`) | `downloads/<semestre>/` (servida em `/downloads/` no site) | ❌ Não |
+Cada jogo é uma pasta em `src/content/jogos/<semestre>/<jogo>/` com as informações,
+a capa e as capturas de tela. **O executável não fica no site:** o botão de download
+leva para um link externo onde o jogo está hospedado (Google Drive, itch.io, OneDrive…).
 
 O semestre vem do **nome da pasta**, sempre no formato `AAAA-1` ou `AAAA-2` (ex.: `2027-1`).
 O site cria sozinho a página do semestre, os filtros e o arquivo de semestres.
@@ -21,14 +18,15 @@ O site cria sozinho a página do semestre, os filtros e o arquivo de semestres.
 
 Peça a cada grupo:
 
-- **Executável para Windows em `.zip`** (ex.: `nome-do-jogo.zip`).
-  Antes de enviar, o grupo deve testar o zip num computador **sem a engine instalada**.
+- **Link de download** do executável para Windows (ex.: `.zip` no Google Drive ou página
+  no itch.io). O link precisa estar **público** ("Qualquer pessoa com o link").
+  Antes de enviar, o grupo deve testar o jogo num computador **sem a engine instalada**.
 - **Capa** em proporção 16:9 (ex.: 1280×720), `.jpg` ou `.png`.
 - **Capturas de tela** (de 2 a 6 é o ideal).
 - **Link do vídeo no YouTube** (pode ser "Não listado").
 - Título, resumo de uma frase, nomes dos integrantes, gêneros, engine e controles.
 
-Use nomes de arquivo **sem espaços nem acentos** (ex.: `cozinha-caotica-windows.zip`).
+Use nomes de imagem **sem espaços nem acentos** (ex.: `capa.jpg`).
 
 ### 2. Crie a pasta do jogo
 
@@ -38,15 +36,20 @@ Use nomes de arquivo **sem espaços nem acentos** (ex.: `cozinha-caotica-windows
 3. Coloque `capa.jpg` e as capturas em `screenshots/`.
 4. Edite o `index.md` seguindo os comentários do modelo.
 
-### 3. Coloque os executáveis na pasta de downloads
+### 3. Confira os links de download
 
-Copie os `.zip` para `downloads/2027-1/`. O caminho usado no campo `arquivo:` do `index.md`
-é relativo a essa pasta (ex.: `arquivo: "2027-1/cozinha-caotica-windows.zip"`).
+No campo `downloads:` do `index.md`, coloque o link completo (começando com `https://`):
 
-> O tamanho do arquivo mostrado no botão de download é lido da pasta `downloads/` na hora
-> do build. Se os zips não estiverem no computador que gera o site, o site funciona
-> normalmente, só não mostra o tamanho. Também é possível apontar para outra pasta:
-> `DOWNLOADS_DIR=/caminho/para/downloads npm run build`.
+```yaml
+downloads:
+  - url: "https://drive.google.com/file/d/XXXXXXXX/view"
+```
+
+O botão mostra para qual site o link leva (ex.: "via Google Drive") e abre em uma nova aba.
+Abra cada link numa **janela anônima** para garantir que ele não pede login nem permissão.
+
+> Dica: guardar os jogos de todos os semestres numa mesma conta/pasta da disciplina
+> (e não na conta pessoal dos alunos) evita que os links parem de funcionar no futuro.
 
 ### 4. Confira localmente
 
@@ -56,8 +59,8 @@ npm run dev      # abre o site em http://localhost:4321
 ```
 
 Se algum campo estiver errado (capa faltando, resumo longo demais, link do YouTube
-inválido…), o terminal mostra uma mensagem dizendo **qual arquivo e qual campo** corrigir.
-Avisos `[downloads] Arquivo não encontrado` indicam um `.zip` que não está na pasta `downloads/`.
+inválido, link de download sem `https://`…), o terminal mostra uma mensagem dizendo
+**qual arquivo e qual campo** corrigir.
 
 ### 5. Publique
 
@@ -65,14 +68,13 @@ Avisos `[downloads] Arquivo não encontrado` indicam um `.zip` que não está na
 npm run build
 ```
 
-Envie a pasta `dist/` (o site) e os novos zips de `downloads/` para o servidor,
-conforme o processo definido pelo administrador.
+Envie a pasta `dist/` para o servidor, conforme o processo definido pelo administrador.
 
 ## Tarefas comuns
 
 - **Destacar um jogo na página inicial:** `destaque: true` no `index.md`.
   Se nenhum jogo tiver destaque, a página inicial mostra os jogos do semestre mais recente.
-- **Remover um jogo:** apague a pasta dele em `src/content/jogos/` (e o zip no servidor).
+- **Remover um jogo:** apague a pasta dele em `src/content/jogos/`.
 - **Trocar o nome da disciplina/universidade:** edite `src/site.config.ts`.
 - **Editar a página "Sobre":** edite `src/pages/sobre.md`.
 - **Trocar cores do site:** variáveis no topo de `src/styles/global.css`.

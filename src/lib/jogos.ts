@@ -1,14 +1,9 @@
-import fs from 'node:fs';
-import path from 'node:path';
 import { getCollection, type CollectionEntry } from 'astro:content';
-import { SITE } from '../site.config';
 
 export type Jogo = CollectionEntry<'jogos'> & {
   semestre: string;
   slug: string;
 };
-
-const PASTA_DOWNLOADS = path.resolve(process.env.DOWNLOADS_DIR ?? 'downloads');
 
 /** Todos os jogos, do semestre mais recente para o mais antigo e em ordem alfabética. */
 export async function getJogos(): Promise<Jogo[]> {
@@ -53,43 +48,33 @@ export function urlSemestre(semestre: string): string {
 export type Download = {
   plataforma: string;
   url: string;
-  nomeArquivo: string;
-  tamanho?: string;
+  /** Nome amigável do site para onde o link leva (ex.: "Google Drive"). */
+  destino: string;
   observacao?: string;
 };
 
-const avisados = new Set<string>();
+const SITES_CONHECIDOS: [RegExp, string][] = [
+  [/(^|\.)drive\.google\.com$|(^|\.)docs\.google\.com$/, 'Google Drive'],
+  [/(^|\.)itch\.io$/, 'itch.io'],
+  [/(^|\.)github\.com$/, 'GitHub'],
+  [/(^|\.)onedrive\.live\.com$|^1drv\.ms$|(^|\.)sharepoint\.com$/, 'OneDrive'],
+  [/(^|\.)dropbox\.com$/, 'Dropbox'],
+  [/(^|\.)mega\.nz$/, 'MEGA'],
+  [/(^|\.)gamejolt\.com$/, 'Game Jolt'],
+  [/(^|\.)mediafire\.com$/, 'MediaFire'],
+];
 
-/** Resolve os downloads do jogo e lê o tamanho de cada arquivo, se ele existir nesta máquina. */
-export function getDownloads(jogo: Jogo): Download[] {
-  return jogo.data.downloads.map((d) => {
-    const caminho = path.join(PASTA_DOWNLOADS, d.arquivo);
-    let tamanho: string | undefined;
-    try {
-      tamanho = formatarBytes(fs.statSync(caminho).size);
-    } catch {
-      if (!avisados.has(caminho)) {
-        avisados.add(caminho);
-        console.warn(`\n[downloads] Arquivo não encontrado (o tamanho não será exibido): ${caminho}`);
-      }
-    }
-    return {
-      plataforma: d.plataforma,
-      url: `${SITE.urlDownloads}/${d.arquivo.split('/').map(encodeURIComponent).join('/')}`,
-      nomeArquivo: path.basename(d.arquivo),
-      tamanho,
-      observacao: d.observacao,
-    };
-  });
+function nomeDestino(url: string): string {
+  const host = new URL(url).hostname.replace(/^www\./, '');
+  return SITES_CONHECIDOS.find(([re]) => re.test(host))?.[1] ?? host;
 }
 
-function formatarBytes(bytes: number): string {
-  const unidades = ['B', 'KB', 'MB', 'GB'];
-  let i = 0;
-  let valor = bytes;
-  while (valor >= 1024 && i < unidades.length - 1) {
-    valor /= 1024;
-    i++;
-  }
-  return `${valor.toLocaleString('pt-BR', { maximumFractionDigits: i >= 2 ? 1 : 0 })} ${unidades[i]}`;
+/** Links de download do jogo, com o nome do site de destino. */
+export function getDownloads(jogo: Jogo): Download[] {
+  return jogo.data.downloads.map((d) => ({
+    plataforma: d.plataforma,
+    url: d.url,
+    destino: nomeDestino(d.url),
+    observacao: d.observacao,
+  }));
 }

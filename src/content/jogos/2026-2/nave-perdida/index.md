@@ -11,7 +11,7 @@ screenshots:
   - ./screenshots/3.jpg
 youtube: "https://www.youtube.com/watch?v=aqz-KE-bpKQ"
 downloads:
-  - arquivo: "2026-2/nave-perdida-windows.zip"
+  - url: "https://drive.google.com/file/d/ID-DE-EXEMPLO/view"
 controles: |
   WASD ou setas: mover
   Espaço: atirar

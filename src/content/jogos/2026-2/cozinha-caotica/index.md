@@ -11,7 +11,7 @@ screenshots:
   - ./screenshots/3.jpg
 youtube: "aqz-KE-bpKQ"
 downloads:
-  - arquivo: "2026-2/cozinha-caotica-windows.zip"
+  - url: "https://drive.google.com/file/d/ID-DE-EXEMPLO/view"
     observacao: "Recomendado usar controles (gamepads) para o multijogador."
 controles: |
   Jogador 1: WASD + E (pegar) + Q (usar)

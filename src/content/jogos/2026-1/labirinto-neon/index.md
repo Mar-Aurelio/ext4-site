@@ -10,7 +10,7 @@ screenshots:
   - ./screenshots/2.jpg
 youtube: "aqz-KE-bpKQ"
 downloads:
-  - arquivo: "2026-1/labirinto-neon-windows.zip"
+  - url: "https://drive.google.com/file/d/ID-DE-EXEMPLO/view"
 controles: "Setas: mover"
 destaque: true
 ---

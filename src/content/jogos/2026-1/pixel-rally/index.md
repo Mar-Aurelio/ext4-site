@@ -9,7 +9,7 @@ screenshots:
   - ./screenshots/1.jpg
 youtube: "aqz-KE-bpKQ"
 downloads:
-  - arquivo: "2026-1/pixel-rally-windows.zip"
+  - url: "https://example.com/pixel-rally"
 controles: "Setas: dirigir · Z: acelerar · X: frear"
 ---
 

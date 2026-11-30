@@ -1,7 +1,7 @@
 # Mostra de Jogos
 
 Site estático (feito com [Astro](https://astro.build)) que exibe os jogos criados pelos alunos
-da disciplina, com vídeos do YouTube e downloads dos executáveis.
+da disciplina, com vídeos do YouTube e links para download dos executáveis.
 
 **Para adicionar jogos de um novo semestre, leia [COMO-ADICIONAR-JOGOS.md](COMO-ADICIONAR-JOGOS.md).**
 
@@ -27,16 +27,13 @@ src/
   pages/                             ← páginas (Início, Catálogo, Jogo, Semestres, Sobre)
   components/                        ← card, player do YouTube, galeria, destaques
   styles/global.css                  ← cores e estilos gerais
-downloads/                           ← zips dos jogos (fora do git)
 modelos/nome-do-jogo/                ← modelo para copiar ao adicionar um jogo
 ```
 
 ## Publicação
 
-`npm run build` gera o site estático em `dist/`. Para funcionar, o servidor precisa:
-
-- servir o conteúdo de `dist/` na raiz do domínio;
-- servir os zips dos jogos em `/downloads/` (mesma estrutura da pasta `downloads/`,
-  mantida fora do git e fora de `dist/`).
+`npm run build` gera o site estático em `dist/`, que deve ser servido na raiz do domínio.
+Os jogos não ficam no site: cada um tem um link para onde está hospedado
+(Google Drive, itch.io, OneDrive…).
 
 Antes do primeiro build de produção, ajuste `site` em `astro.config.mjs` com o domínio real.

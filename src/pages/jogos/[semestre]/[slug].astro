@@ -103,13 +103,13 @@ const icones: Record<string, string> = {
             <ul class="downloads">
               {downloads.map((d) => (
                 <li>
-                  <a class="botao botao-primario baixar" href={d.url} download>
+                  <a class="botao botao-primario baixar" href={d.url} target="_blank" rel="noopener noreferrer">
                     <span class="icone" aria-hidden="true">{icones[d.plataforma]}</span>
                     <span class="rotulo">
                       Baixar para {d.plataforma}
                       <small>
-                        {d.nomeArquivo}
-                        {d.tamanho && ` · ${d.tamanho}`}
+                        via {d.destino} <span aria-hidden="true">↗</span>
+                        <span class="visualmente-oculto">(abre em nova aba)</span>
                       </small>
                     </span>
                   </a>
@@ -118,7 +118,7 @@ const icones: Record<string, string> = {
               ))}
             </ul>
           ) : (
-            <p class="texto-2">Nenhum arquivo disponível para download.</p>
+            <p class="texto-2">Nenhum link de download disponível.</p>
           )
         }
         {
@@ -137,7 +137,7 @@ const icones: Record<string, string> = {
                   Ajustes do Sistema → Privacidade e Segurança.
                 </p>
               )}
-              <p>Extraia o arquivo .zip antes de executar o jogo.</p>
+              <p>Se o download for um arquivo .zip, extraia antes de executar o jogo.</p>
             </details>
           )
         }

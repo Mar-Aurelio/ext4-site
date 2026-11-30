@@ -14,8 +14,8 @@ capa: ./capa.jpg
 screenshots:                      # opcional
   - ./screenshots/1.jpg
 youtube: "https://www.youtube.com/watch?v=XXXXXXXXXXX"   # opcional (link ou só o ID)
-downloads:                        # caminho dentro da pasta downloads/
-  - arquivo: "2027-1/nome-do-jogo.zip"
+downloads:                        # link para onde o jogo está hospedado
+  - url: "https://drive.google.com/file/d/XXXXXXXX/view"   # Drive, itch.io, OneDrive…
     # observacao: "Texto opcional exibido abaixo do botão."
 controles: |                      # opcional, uma linha por comando
   WASD: mover
